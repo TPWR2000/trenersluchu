@@ -2,6 +2,7 @@ import type {SamplesStatus} from '../audio/engine'
 import {ALL_CHORD_COMBINATIONS, chordInversionsFor, chordKey, chordPool, SEVENTH_CHORDS} from '../data/chords'
 import type {NameDisplayMode, SeventhChordInversion, SeventhChordType} from '../types'
 import {ChordName} from './ChordName'
+import {SelectionActionBar, SelectionActionButton} from './SelectionActionBar'
 import {StartControls} from './StartControls'
 
 interface ChordSettingsProps {
@@ -26,8 +27,7 @@ export function ChordSettings({
     const selected = new Set(selectedChords)
     const combinations = chordPool(selectedChords).length
     const insufficientSelection = combinations < 2
-
-    const actionClass = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-mt-border px-4 text-sm font-medium text-mt-sub transition-colors outline-none hover:border-mt-accent hover:bg-mt-bg hover:text-mt-text focus-visible:ring-2 focus-visible:ring-mt-accent'
+    const allSelected = combinations === ALL_CHORD_COMBINATIONS.length
 
     const optionClass = (active: boolean) =>
         [
@@ -44,43 +44,34 @@ export function ChordSettings({
                 <h1 className="mt-1 text-2xl font-bold tracking-tight text-mt-text">Wybierz czterodźwięki</h1>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-mt-border/60 bg-mt-sub-alt p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-lg border border-mt-border bg-mt-bg px-3 py-2 font-mono text-xs text-mt-sub">
-                    {combinations}/{ALL_CHORD_COMBINATIONS.length} kombinacji
-                </span>
-                    <div className="flex min-w-0 flex-wrap gap-2">
-                        <button type="button" onClick={() => onSetSelection('all')} className={actionClass}>
-                            Zaznacz wszystko
-                        </button>
-                        <button type="button" onClick={() => onSetSelection('none')} className={actionClass}>
-                            Wyczyść
-                        </button>
-                        {(['root', 'first', 'second', 'third'] as const).map((inversion) => {
-                            const keys = SEVENTH_CHORDS.flatMap((chord) =>
-                                chordInversionsFor(chord.value)
-                                    .filter((option) => option.value === inversion)
-                                    .map((option) => chordKey(chord.value, option.value)),
-                            )
-                            const allSelected = keys.every((key) => selected.has(key))
-                            const label = inversion === 'root'
-                                ? 'postać zasadniczą'
-                                : `${inversion === 'first' ? 'I' : inversion === 'second' ? 'II' : 'III'} przewrót`
-                            return (
-                                <button
-                                    key={inversion}
-                                    type="button"
-                                    aria-pressed={allSelected}
-                                    onClick={() => onSetSelection(inversion)}
-                                    className={actionClass}
-                                >
-                                    {allSelected ? 'Odznacz' : 'Zaznacz'} {label}
-                                </button>
-                            )
-                        })}
-                    </div>
-                </div>
-            </div>
+            <SelectionActionBar count={`${combinations}/${ALL_CHORD_COMBINATIONS.length} kombinacji`}>
+                <SelectionActionButton
+                    aria-pressed={allSelected}
+                    onClick={() => onSetSelection(allSelected ? 'none' : 'all')}
+                >
+                    {allSelected ? 'Odznacz wszystko' : 'Zaznacz wszystko'}
+                </SelectionActionButton>
+                {(['root', 'first', 'second', 'third'] as const).map((inversion) => {
+                    const keys = SEVENTH_CHORDS.flatMap((chord) =>
+                        chordInversionsFor(chord.value)
+                            .filter((option) => option.value === inversion)
+                            .map((option) => chordKey(chord.value, option.value)),
+                    )
+                    const allSelected = keys.every((key) => selected.has(key))
+                    const label = inversion === 'root'
+                        ? 'postać zasadniczą'
+                        : `${inversion === 'first' ? 'I' : inversion === 'second' ? 'II' : 'III'} przewrót`
+                    return (
+                        <SelectionActionButton
+                            key={inversion}
+                            aria-pressed={allSelected}
+                            onClick={() => onSetSelection(inversion)}
+                        >
+                            {allSelected ? 'Odznacz' : 'Zaznacz'} {label}
+                        </SelectionActionButton>
+                    )
+                })}
+            </SelectionActionBar>
 
             <div className="flex flex-col gap-4">
                 {SEVENTH_CHORDS.map((chord) => {
@@ -112,15 +103,14 @@ export function ChordSettings({
                                     ].join(' ')}>
                                         {activeCount}/{allowedInversions.length}
                                     </span>
-                                    <button
+                                    <SelectionActionButton
                                         type="button"
                                         aria-pressed={allActive}
                                         aria-label={`${allActive ? 'Odznacz' : 'Zaznacz'} grupę ${chord.name}`}
                                         onClick={() => onToggleType(chord.value)}
-                                        className={actionClass}
                                     >
                                         {allActive ? 'Odznacz grupę' : 'Zaznacz grupę'}
-                                    </button>
+                                    </SelectionActionButton>
                                 </div>
                             </header>
 

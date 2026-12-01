@@ -2,6 +2,7 @@ import type {SamplesStatus} from '../audio/engine'
 import {INTERVALS} from '../data/intervals'
 import type {NameDisplayMode} from '../types'
 import {IntervalName} from './IntervalName'
+import {SelectionActionBar, SelectionActionButton} from './SelectionActionBar'
 import {StartControls} from './StartControls'
 
 interface SessionSettingsProps {
@@ -25,8 +26,8 @@ export function SessionSettings({
                                     onClear,
                                     onStart,
                                 }: SessionSettingsProps) {
-                                    const insufficientSelection = selected.length < 2
-                                    const actionClass = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-mt-border px-4 text-sm font-medium text-mt-sub transition-colors outline-none hover:border-mt-accent hover:bg-mt-bg hover:text-mt-text focus-visible:ring-2 focus-visible:ring-mt-accent'
+    const insufficientSelection = selected.length < 2
+                                    const allSelected = selected.length === INTERVALS.length
 
     const groups = [
         {
@@ -45,33 +46,18 @@ export function SessionSettings({
 
     return (
         <section className="flex flex-col gap-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <p className="font-mono text-xs uppercase tracking-[0.2em] text-mt-accent">01 / zakres</p>
-                    <h1 className="mt-1 text-2xl font-bold tracking-tight text-mt-text">Wybierz interwały</h1>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-                    <span className="shrink-0 rounded-lg border border-mt-border bg-mt-bg px-3 py-2 font-mono text-xs text-mt-sub">
-                        {selected.length}/{INTERVALS.length} wybrane
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={onSelectAll}
-                            className={actionClass}
-                        >
-                            Zaznacz wszystkie
-                        </button>
-                        <button
-                            type="button"
-                            onClick={onClear}
-                            className={actionClass}
-                        >
-                            Wyczyść
-                        </button>
-                    </div>
-                </div>
+            <div>
+                <p className="font-mono text-xs uppercase tracking-[0.2em] text-mt-accent">01 / zakres</p>
+                <h1 className="mt-1 text-2xl font-bold tracking-tight text-mt-text">Wybierz interwały</h1>
             </div>
+            <SelectionActionBar count={`${selected.length}/${INTERVALS.length} wybrane`}>
+                <SelectionActionButton
+                    aria-pressed={allSelected}
+                    onClick={allSelected ? onClear : onSelectAll}
+                >
+                    {allSelected ? 'Odznacz wszystko' : 'Zaznacz wszystko'}
+                </SelectionActionButton>
+            </SelectionActionBar>
 
             <div className="flex flex-col gap-4">
                 {groups.map((group) => {
@@ -96,14 +82,13 @@ export function SessionSettings({
                                     ].join(' ')}>
                                         {activeCount}/{intervals.length}
                                     </span>
-                                    <button
+                                    <SelectionActionButton
                                         type="button"
                                         aria-label={`${allActive ? 'Odznacz' : 'Zaznacz'} grupę ${group.title}`}
                                         onClick={() => onSetGroupSelected(group.semitones, !allActive)}
-                                        className={actionClass}
                                     >
                                         {allActive ? 'Odznacz grupę' : 'Zaznacz grupę'}
-                                    </button>
+                                    </SelectionActionButton>
                                 </div>
                             </header>
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
