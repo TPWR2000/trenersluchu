@@ -29,6 +29,8 @@ export function SettingsPage({
                                   onAccentColorChange,
                                   onNameDisplayModeChange,
                               }: SettingsPageProps) {
+    const accentSwatch = ACCENT_COLORS.find((color) => color.value === accentColor)?.swatch ?? '#2563eb'
+
     return (
         <section className="flex flex-col gap-6">
             <header>
@@ -71,7 +73,10 @@ export function SettingsPage({
                                         <span className={['w-1/4 rounded', isLight ? 'bg-white' : 'bg-zinc-800'].join(' ')}/>
                                         <span className={['flex flex-1 flex-col gap-1 rounded p-1.5', isLight ? 'bg-white' : 'bg-zinc-800'].join(' ')}>
                                             <span className={['h-2 w-1/2 rounded', isLight ? 'bg-zinc-300' : 'bg-zinc-700'].join(' ')}/>
-                                            <span className={['h-7 rounded', isLight ? 'bg-amber-100' : 'bg-amber-400/20'].join(' ')}/>
+                                            <span
+                                                className="h-7 rounded"
+                                                style={{backgroundColor: accentSwatch}}
+                                            />
                                             <span className={['h-1.5 w-2/3 rounded', isLight ? 'bg-zinc-200' : 'bg-zinc-700'].join(' ')}/>
                                         </span>
                                     </span>

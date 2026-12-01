@@ -48,15 +48,15 @@ function isAccentColor(value: string | null): value is AccentColor {
 }
 
 function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark'
+  if (typeof window === 'undefined') return 'light'
   const stored = window.localStorage.getItem(STORAGE_KEY)
-  return stored === 'light' ? 'light' : 'dark'
+  return stored === 'dark' ? 'dark' : 'light'
 }
 
 function getInitialAccentColor(): AccentColor {
-  if (typeof window === 'undefined') return 'gold'
+  if (typeof window === 'undefined') return 'blue'
   const stored = window.localStorage.getItem(ACCENT_STORAGE_KEY)
-  return isAccentColor(stored) ? stored : 'gold'
+  return isAccentColor(stored) ? stored : 'blue'
 }
 
 export interface UseThemeResult {

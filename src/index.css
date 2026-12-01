@@ -11,17 +11,17 @@
   --color-mt-sub: #6b7078;
   --color-mt-text: #e8e9ec;
   --color-mt-border: #2a2d37;
-  --color-mt-accent: #ffd026;
-  --color-mt-accent-hover: #ffe08a;
-  --color-mt-accent-foreground: #121316;
-  --color-mt-accent-soft: rgba(255, 208, 38, 0.16);
-  --color-mt-accent-border: #ffd026;
+  --color-mt-accent: #60a5fa;
+  --color-mt-accent-hover: #93c5fd;
+  --color-mt-accent-foreground: #0c1a2a;
+  --color-mt-accent-soft: rgba(96, 165, 250, 0.16);
+  --color-mt-accent-border: #60a5fa;
   --color-mt-success: #57b26a;
   --color-mt-error: #e06c75;
 
   --color-brand-300: var(--color-mt-accent-hover);
   --color-brand-400: var(--color-mt-accent);
-  --color-brand-500: #e6b300;
+  --color-brand-500: #2563eb;
 }
 
 /*
@@ -36,16 +36,16 @@
   --color-mt-sub: #71717a;
   --color-mt-text: #18181b;
   --color-mt-border: #e2e0d9;
-  --color-mt-accent: #d9a514;
-  --color-mt-accent-hover: #b8860b;
-  --color-mt-accent-foreground: #18181b;
-  --color-mt-accent-soft: #fff0bd;
-  --color-mt-accent-border: #a66f00;
+  --color-mt-accent: #1d4ed8;
+  --color-mt-accent-hover: #1e40af;
+  --color-mt-accent-foreground: #ffffff;
+  --color-mt-accent-soft: #dbeafe;
+  --color-mt-accent-border: #2563eb;
   --color-mt-success: #15803d;
   --color-mt-error: #b91c1c;
   --color-brand-300: var(--color-mt-accent-hover);
   --color-brand-400: var(--color-mt-accent);
-  --color-brand-500: #d4a017;
+  --color-brand-500: #2563eb;
 }
 
 .dark {
@@ -55,16 +55,16 @@
   --color-mt-sub: #8b9099;
   --color-mt-text: #e8e9ec;
   --color-mt-border: #2a2d37;
-  --color-mt-accent: #ffd026;
-  --color-mt-accent-hover: #ffe08a;
-  --color-mt-accent-foreground: #121316;
-  --color-mt-accent-soft: rgba(255, 208, 38, 0.16);
-  --color-mt-accent-border: #ffd026;
+  --color-mt-accent: #60a5fa;
+  --color-mt-accent-hover: #93c5fd;
+  --color-mt-accent-foreground: #0c1a2a;
+  --color-mt-accent-soft: rgba(96, 165, 250, 0.16);
+  --color-mt-accent-border: #60a5fa;
   --color-mt-success: #57b26a;
   --color-mt-error: #e06c75;
   --color-brand-300: var(--color-mt-accent-hover);
   --color-brand-400: var(--color-mt-accent);
-  --color-brand-500: #e6b300;
+  --color-brand-500: #2563eb;
 }
 
 html,
