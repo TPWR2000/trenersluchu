@@ -1,5 +1,5 @@
 import type {SamplesStatus} from '../audio/engine'
-import {TRIAD_TYPES, triadInversionsFor, triadKey, triadPool} from '../data/triads'
+import {ALL_TRIAD_COMBINATIONS, TRIAD_TYPES, triadInversionsFor, triadKey, triadPool} from '../data/triads'
 import type {NameDisplayMode, TriadInversion, TriadType} from '../types'
 import {TriadName} from './TriadName'
 import {StartControls} from './StartControls'
@@ -10,6 +10,7 @@ interface TriadSettingsProps {
     nameMode: NameDisplayMode
     onToggleCombination: (type: TriadType, inversion: TriadInversion) => void
     onToggleType: (type: TriadType) => void
+    onSetSelection: (selection: 'all' | 'none' | TriadInversion) => void
     onStart: () => void
 }
 
@@ -19,18 +20,21 @@ export function TriadSettings({
                                   nameMode,
                                   onToggleCombination,
                                   onToggleType,
+                                  onSetSelection,
                                   onStart,
                               }: TriadSettingsProps) {
     const selected = new Set(selectedTriads)
     const combinations = triadPool(selectedTriads).length
-    const noneSelected = combinations === 0
+    const insufficientSelection = combinations < 2
+
+    const actionClass = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-mt-border px-4 text-sm font-medium text-mt-sub transition-colors outline-none hover:border-mt-accent hover:bg-mt-bg hover:text-mt-text focus-visible:ring-2 focus-visible:ring-mt-accent'
 
     const optionClass = (active: boolean) =>
         [
-            'flex min-h-20 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl border border-mt-border bg-mt-bg px-2 py-2 transition-all duration-200 outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-mt-accent',
+            'flex min-h-20 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl border-2 px-3 py-3 font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-mt-accent',
             active
-                ? 'border-mt-accent bg-mt-accent/10 text-mt-accent shadow-lg shadow-brand-400/10'
-                : 'text-mt-sub hover:border-mt-sub hover:text-mt-text',
+                ? 'border-mt-accent-border bg-mt-accent text-mt-accent-foreground shadow-sm'
+                : 'border-transparent bg-mt-bg text-mt-sub hover:border-mt-border hover:bg-mt-sub-alt hover:text-mt-text',
         ].join(' ')
 
     return (
@@ -40,51 +44,94 @@ export function TriadSettings({
                 <h1 className="mt-1 text-2xl font-bold tracking-tight text-mt-text">Wybierz trójdźwięki</h1>
             </div>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 rounded-2xl border border-mt-border/60 bg-mt-sub-alt p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-lg border border-mt-border bg-mt-bg px-3 py-2 font-mono text-xs text-mt-sub">
+                    {combinations}/{ALL_TRIAD_COMBINATIONS.length} kombinacji
+                </span>
+                    <div className="flex min-w-0 flex-wrap gap-2">
+                        <button type="button" onClick={() => onSetSelection('all')} className={actionClass}>
+                            Zaznacz wszystko
+                        </button>
+                        <button type="button" onClick={() => onSetSelection('none')} className={actionClass}>
+                            Wyczyść
+                        </button>
+                        {(['root', 'first', 'second'] as const).map((inversion) => {
+                            const keys = TRIAD_TYPES.flatMap((type) =>
+                                triadInversionsFor(type.value)
+                                    .filter((option) => option.value === inversion)
+                                    .map((option) => triadKey(type.value, option.value)),
+                            )
+                            const allSelected = keys.every((key) => selected.has(key))
+                            const label = inversion === 'root'
+                                ? 'postać zasadniczą'
+                                : inversion === 'first'
+                                    ? 'I przewrót'
+                                    : 'II przewrót'
+                            return (
+                                <button
+                                    key={inversion}
+                                    type="button"
+                                    aria-pressed={allSelected}
+                                    onClick={() => onSetSelection(inversion)}
+                                    className={actionClass}
+                                >
+                                    {allSelected ? 'Odznacz' : 'Zaznacz'} {label}
+                                </button>
+                            )
+                        })}
+                    </div>
+                </div>
+            </div>
+
+            <div className="flex flex-col gap-4">
                 {TRIAD_TYPES.map((type) => {
                     const allowedInversions = triadInversionsFor(type.value)
                     const activeCount = allowedInversions.filter((inversion) =>
                         selected.has(triadKey(type.value, inversion.value)),
                     ).length
                     const allActive = activeCount === allowedInversions.length
-                    const typeActive = activeCount > 0
 
                     return (
                         <div
                             key={type.value}
-                            className={[
-                                'flex flex-col gap-3 rounded-xl border bg-mt-sub-alt p-4 transition-colors duration-150',
-                                typeActive ? 'border-mt-accent/50' : 'border-mt-border',
-                            ].join(' ')}
+                            className="flex flex-col gap-3 rounded-2xl border border-mt-border/60 bg-mt-sub-alt p-4"
                         >
-                            <div className="flex items-start justify-between gap-3">
-                                <button
-                                    type="button"
-                                    aria-pressed={allActive}
-                                    onClick={() => onToggleType(type.value)}
-                                    className="flex flex-1 touch-manipulation flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded text-left outline-none transition-colors duration-150 hover:text-mt-text"
-                                >
-                  {nameMode === 'words' ? (
-                      <span className="text-sm text-mt-sub">{type.name}</span>
-                  ) : (
-                      <TriadName
-                          type={type.value}
-                          inversion="root"
-                          mode={nameMode}
-                          className={typeActive ? 'text-mt-accent' : 'text-mt-text'}
-                      />
-                  )}
-                                    <span className="text-[10px] leading-none opacity-60">
-                    {type.intervals.join(' - ')}
-                  </span>
-                                </button>
-                                <span className="shrink-0 text-[10px] uppercase tracking-wider text-mt-sub">
-                  {allActive ? 'Odznacz' : 'Zaznacz'} ({activeCount}/{allowedInversions.length})
-                </span>
-                            </div>
+                            <header className="flex flex-wrap items-center justify-between gap-2">
+                                <div
+                                    className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-left text-mt-text">
+                                    {nameMode === 'words' ? (
+                                        <span className="text-sm font-semibold">{type.name}</span>
+                                    ) : (
+                                        <TriadName
+                                            type={type.value}
+                                            inversion="root"
+                                            mode={nameMode}
+                                            className="text-mt-text"
+                                        />
+                                    )}
+                                </div>
+                                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                                    <span className={[
+                                        'rounded-full px-2 py-1 font-mono text-xs font-semibold tabular-nums',
+                                        activeCount > 0 ? 'bg-mt-accent text-mt-accent-foreground' : 'bg-mt-bg text-mt-sub',
+                                    ].join(' ')}>
+                                        {activeCount}/{allowedInversions.length}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        aria-pressed={allActive}
+                                        aria-label={`${allActive ? 'Odznacz' : 'Zaznacz'} grupę ${type.name}`}
+                                        onClick={() => onToggleType(type.value)}
+                                        className={actionClass}
+                                    >
+                                        {allActive ? 'Odznacz grupę' : 'Zaznacz grupę'}
+                                    </button>
+                                </div>
+                            </header>
 
                             <div
-                                className={`grid gap-2 ${allowedInversions.length <= 1 ? 'grid-cols-1' : 'grid-cols-3'}`}
+                                className={`grid gap-3 ${allowedInversions.length <= 1 ? 'grid-cols-1' : 'grid-cols-3'}`}
                             >
                                 {allowedInversions.map((inversion) => {
                                     const key = triadKey(type.value, inversion.value)
@@ -128,12 +175,12 @@ export function TriadSettings({
             <div className="flex flex-col items-center gap-3">
                 <StartControls
                     samplesStatus={samplesStatus}
-                    disabled={noneSelected}
+                    disabled={insufficientSelection}
                     onStart={onStart}
                 >
-                    {noneSelected ? (
+                    {insufficientSelection ? (
                         <p className="text-sm text-mt-error">
-                            Wybierz co najmniej jedną kombinację typu i przewrotu.
+                            Zaznacz co najmniej 2 kombinacje, aby rozpocząć sesję.
                         </p>
                     ) : (
                         <p className="text-xs text-mt-sub">

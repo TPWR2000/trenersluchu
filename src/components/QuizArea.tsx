@@ -2,7 +2,6 @@ import {useEffect} from 'react'
 import type {AnswerOption, Feedback, NameDisplayMode, Question, SessionConfig} from '../types'
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome'
 import {faVolumeHigh, faXmark} from '@fortawesome/free-solid-svg-icons'
-import {ThemeToggle} from './ThemeToggle'
 import {TriadName} from './TriadName'
 import {ChordName} from './ChordName'
 import {IntervalName} from './IntervalName'
@@ -18,8 +17,6 @@ interface QuizAreaProps {
     answered: number
     timeLeft: number
     nameDisplayMode: NameDisplayMode
-    isDark: boolean
-    onToggleTheme: () => void
     onAnswer: (key: string) => void
     onRepeat: () => void
     onQuit: () => void
@@ -36,8 +33,6 @@ export function QuizArea({
                              answered,
                              timeLeft,
                              nameDisplayMode,
-                             isDark,
-                             onToggleTheme,
                              onAnswer,
                              onRepeat,
                              onQuit,
@@ -124,7 +119,6 @@ export function QuizArea({
             <span className="px-1 opacity-50">/</span>
             <span className="text-mt-sub">{answered}</span>
           </span>
-                    <ThemeToggle isDark={isDark} onToggle={onToggleTheme}/>
                     <button
                         type="button"
                         onClick={onQuit}

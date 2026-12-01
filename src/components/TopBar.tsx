@@ -13,7 +13,6 @@ import {
     faShuffle,
     faSliders,
 } from '@fortawesome/free-solid-svg-icons'
-import {ThemeToggle} from './ThemeToggle'
 
 const CATEGORIES: { value: Category; label: string }[] = [
     {value: 'intervals', label: 'Interwały'},
@@ -35,8 +34,6 @@ const DIRECTION_ICONS = {
 interface TopBarProps {
     config: SessionConfig
     locked: boolean
-    isDark: boolean
-    onToggleTheme: () => void
     onSelectCategory: (category: Category) => void
     onSelectCount: (count: number) => void
     onSelectTime: (seconds: number) => void
@@ -49,8 +46,6 @@ interface TopBarProps {
 export function TopBar({
                            config,
                            locked,
-                           isDark,
-                           onToggleTheme,
                            onSelectCategory,
                            onSelectCount,
                            onSelectTime,
@@ -67,7 +62,7 @@ export function TopBar({
         [
             'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-mt-accent',
             active
-                ? 'bg-mt-accent font-semibold text-mt-bg shadow-lg shadow-brand-400/10'
+                ? 'bg-mt-accent font-semibold text-mt-accent-foreground shadow-lg shadow-brand-400/10'
                 : 'border border-mt-border text-mt-sub hover:border-mt-sub hover:bg-mt-bg hover:text-mt-text',
             locked ? 'cursor-not-allowed opacity-50' : '',
         ]
@@ -79,13 +74,13 @@ export function TopBar({
             <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
                 <div className="flex items-center gap-3">
                     <div
-                        className="flex h-10 w-10 items-center justify-center rounded-xl bg-mt-accent text-mt-bg shadow-lg shadow-brand-400/10">
+                        className="flex h-10 w-10 items-center justify-center rounded-xl bg-mt-accent text-mt-accent-foreground shadow-lg shadow-brand-400/10">
                         <FontAwesomeIcon icon={faMusic}/>
                     </div>
                     <div>
-                        <p className="text-lg font-bold tracking-tight text-mt-text">trener słuchu</p>
+                        <p className="text-lg font-bold tracking-tight text-mt-text">TRENER SŁUCHU</p>
                         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mt-sub">
-                            EAR TRAINER · v0.0.67 alfa
+                            EAR TRAINER · v0.0.68
                         </p>
                     </div>
                 </div>
@@ -114,7 +109,6 @@ export function TopBar({
                             </button>
                         ))}
                     </nav>
-                    <ThemeToggle isDark={isDark} onToggle={onToggleTheme}/>
                 </div>
             </div>
 

@@ -24,6 +24,7 @@ import {
 import {
   ALL_CHORD_COMBINATIONS,
   CHORD_INVERSION_BY_VALUE,
+  SEVENTH_CHORDS,
   SEVENTH_CHORD_BY_VALUE,
   chordName,
   chordBadgeLabel,
@@ -38,6 +39,7 @@ import {
 } from '../data/chords'
 import {
   ALL_TRIAD_COMBINATIONS,
+  TRIAD_TYPES,
   TRIAD_INVERSION_BY_VALUE,
   TRIAD_TYPE_BY_VALUE,
   isTriadInversionAllowed,
@@ -291,10 +293,13 @@ export interface UseSession {
   setDirection: (direction: PlayDirection) => void
   applyDefaults: (defaults: SessionDefaults) => void
   toggleInterval: (semitones: number) => void
+  setIntervalsSelected: (semitones: number[], selected: boolean) => void
   selectAllIntervals: () => void
   clearIntervals: () => void
+  setTriadSelection: (selection: 'all' | 'none' | TriadInversion) => void
   toggleTriadCombination: (type: TriadType, inversion: TriadInversion) => void
   toggleTriadType: (type: TriadType) => void
+  setChordSelection: (selection: 'all' | 'none' | SeventhChordInversion) => void
   toggleChordCombination: (type: SeventhChordType, inversion: SeventhChordInversion) => void
   toggleChordType: (type: SeventhChordType) => void
   start: () => void
@@ -529,13 +534,13 @@ export function useSession(triadNameMode: NameDisplayMode): UseSession {
   const start = useCallback(() => {
     if (busyRef.current || phaseRef.current === 'running') return
     const cfg = configRef.current
-    const poolEmpty =
+    const poolSize =
       cfg.category === 'intervals'
-        ? selectedIntervalsRef.current.length === 0
+        ? selectedIntervalsRef.current.length
         : cfg.category === 'triads'
-          ? triadPool(selectedTriadsRef.current).length === 0
-          : chordPool(selectedChordsRef.current).length === 0
-    if (poolEmpty) return
+          ? triadPool(selectedTriadsRef.current).length
+          : chordPool(selectedChordsRef.current).length
+    if (poolSize < 2) return
     if (getSamplesStatus() !== 'ready') {
       console.warn('[Session] Start odrzucony — sample pianina nie są jeszcze gotowe.')
       return
@@ -698,6 +703,17 @@ export function useSession(triadNameMode: NameDisplayMode): UseSession {
     )
   }, [])
 
+  const setIntervalsSelected = useCallback((semitones: number[], selected: boolean) => {
+    if (phaseRef.current === 'running') return
+    const group = new Set(semitones)
+    setSelectedIntervals((previous) => {
+      const next = previous.filter((value) => !group.has(value))
+      return selected
+        ? [...next, ...group].sort((a, b) => a - b)
+        : next
+    })
+  }, [])
+
   const selectAllIntervals = useCallback(() => {
     if (phaseRef.current === 'running') return
     setSelectedIntervals([...ALL_SEMITONES])
@@ -705,7 +721,7 @@ export function useSession(triadNameMode: NameDisplayMode): UseSession {
 
   const clearIntervals = useCallback(() => {
     if (phaseRef.current === 'running') return
-    setSelectedIntervals([0, 7])
+    setSelectedIntervals([])
   }, [])
 
   const toggleTriadCombination = useCallback(
@@ -734,6 +750,30 @@ export function useSession(triadNameMode: NameDisplayMode): UseSession {
     })
   }, [])
 
+  const setTriadSelection = useCallback((selection: 'all' | 'none' | TriadInversion) => {
+    if (phaseRef.current === 'running') return
+    if (selection === 'none') {
+      setSelectedTriads([])
+      return
+    }
+    if (selection === 'all') {
+      setSelectedTriads([...ALL_TRIAD_COMBINATIONS])
+      return
+    }
+
+    const inversionKeys = TRIAD_TYPES.flatMap((type) =>
+      triadInversionsFor(type.value)
+        .filter((option) => option.value === selection)
+        .map((option) => triadKey(type.value, option.value)),
+    )
+    setSelectedTriads((previous) => {
+      const allSelected = inversionKeys.every((key) => previous.includes(key))
+      return allSelected
+        ? previous.filter((key) => !inversionKeys.includes(key))
+        : [...new Set([...previous, ...inversionKeys])]
+    })
+  }, [])
+
   const toggleChordCombination = useCallback(
     (type: SeventhChordType, inversion: SeventhChordInversion) => {
       if (phaseRef.current === 'running') return
@@ -757,6 +797,30 @@ export function useSession(triadNameMode: NameDisplayMode): UseSession {
         return previous.filter((key) => !typeKeys.includes(key))
       }
       return [...new Set([...previous, ...typeKeys])]
+    })
+  }, [])
+
+  const setChordSelection = useCallback((selection: 'all' | 'none' | SeventhChordInversion) => {
+    if (phaseRef.current === 'running') return
+    if (selection === 'none') {
+      setSelectedChords([])
+      return
+    }
+    if (selection === 'all') {
+      setSelectedChords([...ALL_CHORD_COMBINATIONS])
+      return
+    }
+
+    const inversionKeys = SEVENTH_CHORDS.flatMap((chord) =>
+      chordInversionsFor(chord.value)
+        .filter((option) => option.value === selection)
+        .map((option) => chordKey(chord.value, option.value)),
+    )
+    setSelectedChords((previous) => {
+      const allSelected = inversionKeys.every((key) => previous.includes(key))
+      return allSelected
+        ? previous.filter((key) => !inversionKeys.includes(key))
+        : [...new Set([...previous, ...inversionKeys])]
     })
   }, [])
 
@@ -821,7 +885,7 @@ export function useSession(triadNameMode: NameDisplayMode): UseSession {
 
   const answered = correct + wrong
   const correctKey = question ? questionKey(question) : null
-  const canStart = answerOptions.length > 0 && samplesStatus === 'ready'
+  const canStart = answerOptions.length >= 2 && samplesStatus === 'ready'
 
   return {
     phase,
@@ -847,10 +911,13 @@ export function useSession(triadNameMode: NameDisplayMode): UseSession {
     setDirection,
     applyDefaults,
     toggleInterval,
+    setIntervalsSelected,
     selectAllIntervals,
     clearIntervals,
+    setTriadSelection,
     toggleTriadCombination,
     toggleTriadType,
+    setChordSelection,
     toggleChordCombination,
     toggleChordType,
     start,

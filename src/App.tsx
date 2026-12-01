@@ -14,7 +14,7 @@ import {useTheme} from './hooks/useTheme'
 function App() {
     const [triadNameMode, setTriadNameMode] = useState(getNameDisplayMode)
     const session = useSession(triadNameMode)
-    const {isDark, toggleTheme} = useTheme()
+    const {theme, accentColor, changeTheme, changeAccentColor} = useTheme()
     const [view, setView] = useState<AppView>('trainer')
 
     if (session.phase === 'running') {
@@ -31,8 +31,6 @@ function App() {
                     answered={session.answered}
                     timeLeft={session.timeLeft}
                     nameDisplayMode={triadNameMode}
-                    isDark={isDark}
-                    onToggleTheme={toggleTheme}
                     onAnswer={session.answer}
                     onRepeat={session.repeat}
                     onQuit={session.quit}
@@ -49,8 +47,6 @@ function App() {
                     locked={session.phase !== 'setup'}
                     showTrainerControls={view === 'trainer' && session.phase === 'setup'}
                     view={view}
-                    isDark={isDark}
-                    onToggleTheme={toggleTheme}
                     onSelectView={setView}
                     onSelectCategory={session.setCategory}
                     onSelectCount={session.setCount}
@@ -66,6 +62,7 @@ function App() {
                                 samplesStatus={session.samplesStatus}
                                 nameMode={triadNameMode}
                                 onToggle={session.toggleInterval}
+                                onSetGroupSelected={session.setIntervalsSelected}
                                 onSelectAll={session.selectAllIntervals}
                                 onClear={session.clearIntervals}
                                 onStart={session.start}
@@ -78,6 +75,7 @@ function App() {
                                 nameMode={triadNameMode}
                                 onToggleCombination={session.toggleTriadCombination}
                                 onToggleType={session.toggleTriadType}
+                                onSetSelection={session.setTriadSelection}
                                 onStart={session.start}
                             />
                         )}
@@ -88,6 +86,7 @@ function App() {
                                 nameMode={triadNameMode}
                                 onToggleCombination={session.toggleChordCombination}
                                 onToggleType={session.toggleChordType}
+                                onSetSelection={session.setChordSelection}
                                 onStart={session.start}
                             />
                         )}
@@ -108,6 +107,10 @@ function App() {
                 {view === 'settings' && (
                     <SettingsPage
                         nameDisplayMode={triadNameMode}
+                        theme={theme}
+                        accentColor={accentColor}
+                        onThemeChange={changeTheme}
+                        onAccentColorChange={changeAccentColor}
                         onNameDisplayModeChange={(mode) => {
                             saveNameDisplayMode(mode)
                             setTriadNameMode(mode)

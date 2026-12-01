@@ -17,6 +17,43 @@ interface ResultsAreaProps {
     onReplayTask: (task: TaskResult) => void
 }
 
+function TaskAnswer({
+                        task,
+                        answer,
+                        nameDisplayMode,
+                    }: {
+    task: TaskResult
+    answer: 'chosen' | 'correct'
+    nameDisplayMode: NameDisplayMode
+}) {
+    if (task.triad) {
+        const triad = answer === 'correct' ? task.triad.correct : task.triad.chosen
+        return triad ? (
+            <TriadName type={triad.type} inversion={triad.inversion} mode={nameDisplayMode}/>
+        ) : task.userAnswer
+    }
+
+    if (task.chord) {
+        const chord = answer === 'correct' ? task.chord.correct : task.chord.chosen
+        return chord ? (
+            <ChordName type={chord.type} inversion={chord.inversion} mode={nameDisplayMode}/>
+        ) : task.userAnswer
+    }
+
+    if (task.interval) {
+        const semitones = answer === 'correct' ? task.interval.correct : task.interval.chosen
+        return semitones === null ? task.userAnswer : (
+            <IntervalName
+                symbol={INTERVAL_BY_SEMITONES[semitones]?.short ?? ''}
+                name={INTERVAL_BY_SEMITONES[semitones]?.name ?? (answer === 'correct' ? task.correctAnswer : task.userAnswer)}
+                mode={nameDisplayMode}
+            />
+        )
+    }
+
+    return answer === 'correct' ? task.correctAnswer : task.userAnswer
+}
+
 export function ResultsArea({
                                 config,
                                 correct,
@@ -77,95 +114,42 @@ export function ResultsArea({
                     {history.map((task) => (
                         <li
                             key={task.taskId}
-                            className="flex items-center gap-3 rounded-xl border border-mt-border bg-mt-sub-alt px-3 py-2.5"
+                            className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-xl border border-mt-border bg-mt-sub-alt p-3 sm:p-4"
                         >
-              <span className="w-8 shrink-0 font-mono text-sm tabular-nums text-mt-sub">
-                #{task.taskId}
-              </span>
-
-                            <span
-                                className="w-6 shrink-0 text-center text-lg text-mt-sub"
-                                title={PLAY_MODE_LABELS[task.playMode]}
-                                aria-label={`Tryb odtwarzania: ${PLAY_MODE_LABELS[task.playMode]}`}
-                            >
-                {PLAY_MODE_GLYPHS[task.playMode]}
-              </span>
-
-                            <div className="min-w-0 flex-1">
-                                {task.isCorrect ? (
-                                    <p className="truncate text-sm text-mt-success">
-                                        Twoja odpowiedź:{' '}
-                                        {task.triad ? (
-                                            <TriadName
-                                                type={task.triad.correct.type}
-                                                inversion={task.triad.correct.inversion}
-                                                mode={nameDisplayMode}
-                                            />
-                                        ) : task.chord ? (
-                                            <ChordName
-                                                type={task.chord.correct.type}
-                                                inversion={task.chord.correct.inversion}
-                                                mode={nameDisplayMode}
-                                            />
-                                        ) : task.interval ? (
-                                            <IntervalName
-                                                symbol={INTERVAL_BY_SEMITONES[task.interval.correct]?.short ?? ''}
-                                                name={INTERVAL_BY_SEMITONES[task.interval.correct]?.name ?? task.userAnswer}
-                                                mode={nameDisplayMode}
-                                            />
-                                        ) : task.userAnswer}{' '}
-                                        <span aria-hidden="true">✓</span>
-                                    </p>
-                                ) : (
-                                    <>
-                                        <p className="truncate text-sm text-mt-error">
-                                            Twoja odpowiedź:{' '}
-                                            {task.triad?.chosen ? (
-                                                <TriadName
-                                                    type={task.triad.chosen.type}
-                                                    inversion={task.triad.chosen.inversion}
-                                                    mode={nameDisplayMode}
-                                                />
-                                            ) : task.chord?.chosen ? (
-                                                <ChordName
-                                                    type={task.chord.chosen.type}
-                                                    inversion={task.chord.chosen.inversion}
-                                                    mode={nameDisplayMode}
-                                                />
-                                            ) : task.interval ? (
-                                                <IntervalName
-                                                    symbol={task.interval.chosen === null ? '' : INTERVAL_BY_SEMITONES[task.interval.chosen]?.short ?? ''}
-                                                    name={task.interval.chosen === null ? task.userAnswer : INTERVAL_BY_SEMITONES[task.interval.chosen]?.name ?? task.userAnswer}
-                                                    mode={nameDisplayMode}
-                                                />
-                                            ) : task.userAnswer}{' '}
-                                            <span aria-hidden="true">✕</span>
-                                        </p>
-                                        <p className="truncate text-xs text-mt-success">
-                                            Poprawna:{' '}
-                                            {task.triad ? (
-                                                <TriadName
-                                                    type={task.triad.correct.type}
-                                                    inversion={task.triad.correct.inversion}
-                                                    mode={nameDisplayMode}
-                                                />
-                                            ) : task.chord ? (
-                                                <ChordName
-                                                    type={task.chord.correct.type}
-                                                    inversion={task.chord.correct.inversion}
-                                                    mode={nameDisplayMode}
-                                                />
-                                            ) : task.interval ? (
-                                                <IntervalName
-                                                    symbol={INTERVAL_BY_SEMITONES[task.interval.correct]?.short ?? ''}
-                                                    name={INTERVAL_BY_SEMITONES[task.interval.correct]?.name ?? task.correctAnswer}
-                                                    mode={nameDisplayMode}
-                                                />
-                                            ) : task.correctAnswer}
-                                        </p>
-                                    </>
-                                )}
-                                <p className="mt-0.5 truncate text-[11px] text-mt-sub/70 tabular-nums">
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-2 text-sm text-mt-sub">
+                                    <span className="font-mono tabular-nums">#{task.taskId}</span>
+                                    <span
+                                        className="whitespace-nowrap text-base"
+                                        title={PLAY_MODE_LABELS[task.playMode]}
+                                        aria-label={`Tryb odtwarzania: ${PLAY_MODE_LABELS[task.playMode]}`}
+                                    >
+                                        {PLAY_MODE_GLYPHS[task.playMode]}
+                                    </span>
+                                </div>
+                                <div className="mt-2 grid gap-2">
+                                    <div className="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-start sm:gap-2">
+                                        <span className="text-xs font-medium text-mt-sub">Twoja odpowiedź</span>
+                                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                                            <span className="min-w-0 max-w-full text-mt-text">
+                                                <TaskAnswer task={task} answer="chosen" nameDisplayMode={nameDisplayMode}/>
+                                            </span>
+                                            <span
+                                                aria-label={task.isCorrect ? 'Poprawna odpowiedź' : 'Niepoprawna odpowiedź'}
+                                                className={task.isCorrect ? 'text-mt-success' : 'text-mt-error'}
+                                            >
+                                                {task.isCorrect ? '✓' : '✕'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div className="grid gap-1 sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-start sm:gap-2">
+                                        <span className="text-xs font-medium text-mt-sub">Poprawna</span>
+                                        <span className="min-w-0 max-w-full text-sm text-mt-success">
+                                            <TaskAnswer task={task} answer="correct" nameDisplayMode={nameDisplayMode}/>
+                                        </span>
+                                    </div>
+                                </div>
+                                <p className="mt-2 border-t border-mt-border/70 pt-2 text-xs leading-relaxed tabular-nums text-mt-sub/80">
                                     {task.notesToPlay.join(', ')}
                                 </p>
                             </div>
@@ -175,7 +159,7 @@ export function ResultsArea({
                                 onClick={() => onReplayTask(task)}
                                 aria-label={`Odsłuchaj zadanie #${task.taskId}`}
                                 title="Odsłuchaj"
-                                className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-mt-border text-mt-sub transition-colors duration-150 hover:border-mt-accent hover:text-mt-accent active:scale-95"
+                                className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center self-start rounded-xl border border-mt-border text-mt-sub transition-colors duration-150 hover:border-mt-accent hover:text-mt-accent active:scale-95"
                             >
                                 <FontAwesomeIcon icon={faVolumeHigh} aria-hidden="true"/>
                             </button>
@@ -190,7 +174,7 @@ export function ResultsArea({
                 <button
                     type="button"
                     onClick={onNewSession}
-                    className="min-h-12 w-full touch-manipulation rounded-xl bg-mt-accent px-8 py-3 text-sm font-bold uppercase tracking-widest text-mt-bg shadow-lg shadow-brand-400/10 transition-all duration-150 hover:-translate-y-0.5 hover:bg-brand-300 active:scale-[0.99] sm:w-auto sm:min-w-72"
+                    className="min-h-12 w-full touch-manipulation rounded-xl bg-mt-accent px-8 py-3 text-sm font-bold uppercase tracking-widest text-mt-accent-foreground shadow-lg shadow-brand-400/10 transition-all duration-150 hover:-translate-y-0.5 hover:bg-brand-300 active:scale-[0.99] sm:w-auto sm:min-w-72"
                 >
                     <FontAwesomeIcon icon={faArrowRotateRight} className="mr-2" aria-hidden="true"/>
                     Nowa sesja
