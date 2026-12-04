@@ -3,7 +3,12 @@ import {
   DIRECTION_SOURCE_LABELS,
   PLAY_MODE_LABELS,
 } from '../data/directions'
-import { getSequenceGapPreference, SEQUENCE_GAP_KEY } from '../data/preferences'
+import {
+  getPlaybackSpeedPreference,
+  getSequenceGapPreference,
+  SEQUENCE_GAP_KEY,
+  type PlaybackSpeed,
+} from '../data/preferences'
 import type {Instrument} from '../data/instrument'
 import {writeStoredValue} from '../data/safeStorage'
 import type { DirectionSource, PlayMode } from '../types'
@@ -79,9 +84,15 @@ const HARPISCHORD_URLS: Tone.SamplerOptions['urls'] = {
   G5: 'KSHarp_G5_mf.mp3',
 }
 
-const HARMONIC_DURATION = '2n' //1n oznacza całąnute 2n półnute i itp
+const HARMONIC_DURATION = '2n'
 const SEQUENCE_NOTE_DURATION = '4n'
+const PLAYBACK_SPEED_MULTIPLIERS: Record<PlaybackSpeed, number> = {
+  faster: 0.7,
+  normal: 1,
+  slower: 1.4,
+}
 let sequenceGap = getSequenceGapPreference()
+let playbackSpeed = getPlaybackSpeedPreference()
 
 let activeInstrument: Instrument = 'piano'
 const samplers: Partial<Record<Instrument, Tone.Sampler>> = {}
@@ -116,6 +127,10 @@ export function setSequenceGap(seconds: number): void {
   writeStoredValue(SEQUENCE_GAP_KEY, String(seconds))
 }
 
+export function setPlaybackSpeed(speed: PlaybackSpeed): void {
+  playbackSpeed = speed
+}
+
 export function subscribeSamplesStatus(listener: (status: SamplesStatus) => void): () => void {
   listener(samplesStatus)
   listeners.add(listener)
@@ -137,10 +152,10 @@ export function initSamples(instrument: Instrument = activeInstrument): void {
   console.log(`[AudioEngine] Rozpoczęto ładowanie sampli: ${instrument}...`)
 
   try {
-    samplers[instrument] = new Tone.Sampler({
+    const sampler = new Tone.Sampler({
       urls: instrument === 'piano' ? PIANO_URLS : HARPISCHORD_URLS,
       baseUrl: instrument === 'piano' ? PIANO_BASE_URL : HARPISCHORD_BASE_URL,
-      volume: +6,
+      volume: instrument === 'harpsichord' ? +12 : +6,
       onload: () => {
         console.log(`[AudioEngine] Sample ${instrument} zostały załadowane.`)
         instrumentStatuses[instrument] = 'ready'
@@ -152,7 +167,13 @@ export function initSamples(instrument: Instrument = activeInstrument): void {
         delete samplers[instrument]
         if (activeInstrument === instrument) setStatus('error')
       },
-    }).toDestination()
+    })
+    if (instrument === 'harpsichord') {
+      sampler.connect(new Tone.Limiter(-1).toDestination())
+    } else {
+      sampler.toDestination()
+    }
+    samplers[instrument] = sampler
   } catch (error) {
     delete samplers[instrument]
     instrumentStatuses[instrument] = 'error'
@@ -207,14 +228,17 @@ export function playNotes(request: PlaybackRequest): void {
   )
 
   if (request.playMode === 'harmonic') {
-    sampler.triggerAttackRelease(noteNames, HARMONIC_DURATION)
+    const duration = Tone.Time(HARMONIC_DURATION).toSeconds() * PLAYBACK_SPEED_MULTIPLIERS[playbackSpeed]
+    sampler.triggerAttackRelease(noteNames, duration)
     return
   }
 
   const orderedNames = request.playMode === 'desc' ? [...noteNames].reverse() : noteNames
   const start = Tone.now()
+  const speedMultiplier = PLAYBACK_SPEED_MULTIPLIERS[playbackSpeed]
+  const noteDuration = Tone.Time(SEQUENCE_NOTE_DURATION).toSeconds() * speedMultiplier
   orderedNames.forEach((note, index) => {
-    sampler?.triggerAttackRelease(note, SEQUENCE_NOTE_DURATION, start + index * sequenceGap)
+    sampler?.triggerAttackRelease(note, noteDuration, start + index * sequenceGap * speedMultiplier)
   })
 }
 

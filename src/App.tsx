@@ -1,7 +1,8 @@
 import {useEffect, useState} from 'react'
-import {getNameDisplayMode, saveNameDisplayMode} from './data/preferences'
+import {getNameDisplayMode, getPlaybackSpeedPreference, saveNameDisplayMode, savePlaybackSpeedPreference} from './data/preferences'
+import type {PlaybackSpeed} from './data/preferences'
 import {getInstrumentPreference, saveInstrumentPreference, type Instrument} from './data/instrument'
-import {initSamples} from './audio/engine'
+import {initSamples, setPlaybackSpeed} from './audio/engine'
 import {ChordSettings} from './components/ChordSettings'
 import {InfoPage} from './components/InfoPage'
 import {QuizArea} from './components/QuizArea'
@@ -18,11 +19,16 @@ function App() {
     const session = useSession(triadNameMode)
     const {theme, accentColor, changeTheme, changeAccentColor} = useTheme()
     const [instrument, setInstrument] = useState<Instrument>(getInstrumentPreference)
+    const [playbackSpeed, setPlaybackSpeedPreference] = useState<PlaybackSpeed>(getPlaybackSpeedPreference)
     const [view, setView] = useState<AppView>('trainer')
 
     useEffect(() => {
         initSamples(instrument)
     }, [instrument])
+
+    useEffect(() => {
+        setPlaybackSpeed(playbackSpeed)
+    }, [playbackSpeed])
 
     const changeInstrument = (nextInstrument: Instrument) => {
         saveInstrumentPreference(nextInstrument)
@@ -123,9 +129,14 @@ function App() {
                         theme={theme}
                         accentColor={accentColor}
                         instrument={instrument}
+                        playbackSpeed={playbackSpeed}
                         onThemeChange={changeTheme}
                         onAccentColorChange={changeAccentColor}
                         onInstrumentChange={changeInstrument}
+                        onPlaybackSpeedChange={(speed) => {
+                            savePlaybackSpeedPreference(speed)
+                            setPlaybackSpeedPreference(speed)
+                        }}
                         onNameDisplayModeChange={(mode) => {
                             saveNameDisplayMode(mode)
                             setTriadNameMode(mode)

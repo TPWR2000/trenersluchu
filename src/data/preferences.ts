@@ -3,7 +3,19 @@ import {readStoredValue, writeStoredValue} from './safeStorage'
 
 const SESSION_DEFAULTS_KEY = 'ear-trainer-session-defaults'
 export const SEQUENCE_GAP_KEY = 'ear-trainer-sequence-gap'
+export const PLAYBACK_SPEED_KEY = 'ear-trainer-playback-speed'
 export const TRIAD_NAME_MODE_KEY = 'ear-trainer-triad-name-mode'
+
+export type PlaybackSpeed = 'faster' | 'normal' | 'slower'
+
+export function getPlaybackSpeedPreference(): PlaybackSpeed {
+    const stored = readStoredValue(PLAYBACK_SPEED_KEY)
+    return stored === 'faster' || stored === 'slower' ? stored : 'normal'
+}
+
+export function savePlaybackSpeedPreference(speed: PlaybackSpeed): void {
+    writeStoredValue(PLAYBACK_SPEED_KEY, speed)
+}
 
 export type SessionDefaults = Pick<
     SessionConfig,

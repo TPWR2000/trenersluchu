@@ -1,5 +1,6 @@
 import type {NameDisplayMode} from '../types'
 import type {Instrument} from '../data/instrument'
+import type {PlaybackSpeed} from '../data/preferences'
 import {ACCENT_COLORS, type AccentColor, type Theme} from '../hooks/useTheme'
 
 interface SettingsPageProps {
@@ -7,9 +8,11 @@ interface SettingsPageProps {
     theme: Theme
     accentColor: AccentColor
     instrument: Instrument
+    playbackSpeed: PlaybackSpeed
     onThemeChange: (theme: Theme) => void
     onAccentColorChange: (accentColor: AccentColor) => void
     onInstrumentChange: (instrument: Instrument) => void
+    onPlaybackSpeedChange: (speed: PlaybackSpeed) => void
     onNameDisplayModeChange: (mode: NameDisplayMode) => void
 }
 
@@ -29,14 +32,22 @@ const instrumentOptions: {value: Instrument; label: string; description: string}
     {value: 'harpsichord', label: 'Klawesyn', description: 'VSCO 2 Community Edition'},
 ]
 
+const playbackSpeedOptions: {value: PlaybackSpeed; label: string; description: string}[] = [
+    {value: 'faster', label: 'Szybciej', description: 'Krótsze dźwięki i odstępy'},
+    {value: 'normal', label: 'Normalnie', description: 'Domyślne tempo grania'},
+    {value: 'slower', label: 'Wolniej', description: 'Dłuższe dźwięki i odstępy'},
+]
+
 export function SettingsPage({
                                   nameDisplayMode,
                                   theme,
                                   accentColor,
                                   instrument,
+                                  playbackSpeed,
                                   onThemeChange,
                                   onAccentColorChange,
                                   onInstrumentChange,
+                                  onPlaybackSpeedChange,
                                   onNameDisplayModeChange,
                               }: SettingsPageProps) {
     const accentSwatch = ACCENT_COLORS.find((color) => color.value === accentColor)?.swatch ?? '#2563eb'
@@ -95,6 +106,32 @@ export function SettingsPage({
                                     <span className="block text-sm font-semibold text-mt-text">{option.label}</span>
                                     <span className="mt-0.5 block text-xs text-mt-sub">{option.description}</span>
                                 </span>
+                            </button>
+                        )
+                    })}
+                </div>
+            </fieldset>
+
+            <fieldset className="flex flex-col gap-4 rounded-2xl border border-mt-border bg-mt-sub-alt p-5">
+                <legend className="px-1 text-sm font-medium text-mt-text">Długość / tempo grania</legend>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {playbackSpeedOptions.map((option) => {
+                        const selected = playbackSpeed === option.value
+                        return (
+                            <button
+                                key={option.value}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => onPlaybackSpeedChange(option.value)}
+                                className={[
+                                    'flex min-h-16 flex-col justify-center rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mt-accent',
+                                    selected
+                                        ? 'border-mt-accent bg-mt-accent/10 ring-1 ring-mt-accent/40'
+                                        : 'border-mt-border bg-mt-bg hover:border-mt-accent/60',
+                                ].join(' ')}
+                            >
+                                <span className="text-sm font-semibold text-mt-text">{option.label}</span>
+                                <span className="mt-0.5 text-xs text-mt-sub">{option.description}</span>
                             </button>
                         )
                     })}
