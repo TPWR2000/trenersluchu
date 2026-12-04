@@ -1,4 +1,5 @@
 import type {Category, NameDisplayMode, PlayDirection, SessionConfig, SessionMode} from '../types'
+import {readStoredValue, writeStoredValue} from './safeStorage'
 
 const SESSION_DEFAULTS_KEY = 'ear-trainer-session-defaults'
 export const SEQUENCE_GAP_KEY = 'ear-trainer-sequence-gap'
@@ -18,17 +19,17 @@ export const DEFAULT_SESSION_PREFERENCES: SessionDefaults = {
 }
 
 export function getNameDisplayMode(): NameDisplayMode {
-    const stored = window.localStorage.getItem(TRIAD_NAME_MODE_KEY)
+    const stored = readStoredValue(TRIAD_NAME_MODE_KEY)
     if (stored === 'badges' || stored === 'full') {
         const migrated = stored === 'badges' ? 'symbols' : 'words'
-        window.localStorage.setItem(TRIAD_NAME_MODE_KEY, migrated)
+        writeStoredValue(TRIAD_NAME_MODE_KEY, migrated)
         return migrated
     }
     return stored === 'symbols' || stored === 'both' || stored === 'words' ? stored : 'words'
 }
 
 export function saveNameDisplayMode(mode: NameDisplayMode): void {
-    window.localStorage.setItem(TRIAD_NAME_MODE_KEY, mode)
+    writeStoredValue(TRIAD_NAME_MODE_KEY, mode)
 }
 
 const categories: Category[] = ['intervals', 'triads', 'chords']
@@ -48,7 +49,7 @@ function isSessionDefaults(value: unknown): value is SessionDefaults {
 }
 
 export function getSessionDefaults(): SessionDefaults {
-    const stored = window.localStorage.getItem(SESSION_DEFAULTS_KEY)
+    const stored = readStoredValue(SESSION_DEFAULTS_KEY)
     if (!stored) return DEFAULT_SESSION_PREFERENCES
 
     try {
@@ -60,10 +61,10 @@ export function getSessionDefaults(): SessionDefaults {
 }
 
 export function saveSessionDefaults(defaults: SessionDefaults): void {
-    window.localStorage.setItem(SESSION_DEFAULTS_KEY, JSON.stringify(defaults))
+    writeStoredValue(SESSION_DEFAULTS_KEY, JSON.stringify(defaults))
 }
 
 export function getSequenceGapPreference(): number {
-    const value = Number(window.localStorage.getItem(SEQUENCE_GAP_KEY))
+    const value = Number(readStoredValue(SEQUENCE_GAP_KEY))
     return Number.isFinite(value) && value >= 0.1 && value <= 1 ? value : 0.35
 }

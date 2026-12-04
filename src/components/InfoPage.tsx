@@ -48,13 +48,30 @@ export function InfoPage() {
                         </div>
                     </dl>
                 </article>
-                {/*<article className={infoCardClass}>*/}
-                {/*    <h2 className="font-semibold text-mt-text">Technologia</h2>*/}
-                {/*    <p className="mt-2 text-sm leading-6 text-mt-sub">*/}
-                {/*        Wersja 0.0.0 · React + TypeScript · Tone.js. Brzmienie fortepianu zapewniają lokalne sample*/}
-                {/*        Salamander Grand Piano.*/}
-                {/*    </p>*/}
-                {/*</article>*/}
+                <article className={infoCardClass}>
+                    <h2 className="font-semibold text-mt-text">Brzmienie i licencja</h2>
+                    <p className="mt-2 text-sm leading-6 text-mt-sub">
+                        Sample Salamander Grand Piano autorstwa Alexandra Holma z repozytorium{' '}
+                        <a
+                            href="https://github.com/Tonejs/audio/tree/master/salamander"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-mt-accent underline underline-offset-2 hover:text-mt-text"
+                        >
+                            Tone.js audio
+                        </a>{' '}
+                        są używane na licencji{' '}
+                        <a
+                            href="https://creativecommons.org/licenses/by/3.0/"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-mt-accent underline underline-offset-2 hover:text-mt-text"
+                        >
+                            Creative Commons Attribution 3.0 (CC BY 3.0)
+                        </a>
+                        .
+                    </p>
+                </article>
                 <article className={infoCardClass}>
                     <h2 className="font-semibold text-mt-text">Kontakt</h2>
                     <p className="mt-2 text-sm leading-6 text-mt-sub">

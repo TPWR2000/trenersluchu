@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from 'react'
+import {readStoredValue, writeStoredValue} from '../data/safeStorage'
 
 export type Theme = 'light' | 'dark'
 export type AccentColor = 'gold' | 'blue' | 'emerald' | 'violet' | 'coral'
@@ -49,13 +50,13 @@ function isAccentColor(value: string | null): value is AccentColor {
 
 function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'light'
-  const stored = window.localStorage.getItem(STORAGE_KEY)
+  const stored = readStoredValue(STORAGE_KEY)
   return stored === 'dark' ? 'dark' : 'light'
 }
 
 function getInitialAccentColor(): AccentColor {
   if (typeof window === 'undefined') return 'blue'
-  const stored = window.localStorage.getItem(ACCENT_STORAGE_KEY)
+  const stored = readStoredValue(ACCENT_STORAGE_KEY)
   return isAccentColor(stored) ? stored : 'blue'
 }
 
@@ -74,7 +75,7 @@ export function useTheme(): UseThemeResult {
     const root = document.documentElement
     root.classList.toggle('dark', theme === 'dark')
     root.style.colorScheme = theme
-    window.localStorage.setItem(STORAGE_KEY, theme)
+    writeStoredValue(STORAGE_KEY, theme)
   }, [theme])
 
   useLayoutEffect(() => {
@@ -85,7 +86,7 @@ export function useTheme(): UseThemeResult {
     root.style.setProperty('--color-mt-accent-foreground', tokens.foreground)
     root.style.setProperty('--color-mt-accent-soft', tokens.soft)
     root.style.setProperty('--color-mt-accent-border', tokens.border)
-    window.localStorage.setItem(ACCENT_STORAGE_KEY, accentColor)
+    writeStoredValue(ACCENT_STORAGE_KEY, accentColor)
   }, [accentColor, theme])
 
   const changeTheme = useCallback((nextTheme: Theme) => {
