@@ -71,6 +71,28 @@ export function InfoPage() {
                         </a>
                         .
                     </p>
+                    <p className="mt-3 text-sm leading-6 text-mt-sub">
+                        Próbki klawesynu pochodzą z VSCO 2 Community Edition autorstwa Versilian Studios LLC.
+                        Użyte pliki MP3 są transkodowane i udostępniane przez{' '}
+                        <a
+                            href="https://github.com/nhNet/smr-samples"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-mt-accent underline underline-offset-2 hover:text-mt-text"
+                        >
+                            nhNet/smr-samples
+                        </a>
+                        . Biblioteka źródłowa jest udostępniona na licencji{' '}
+                        <a
+                            href="https://creativecommons.org/publicdomain/zero/1.0/"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-mt-accent underline underline-offset-2 hover:text-mt-text"
+                        >
+                            CC0 1.0 Universal
+                        </a>
+                        .
+                    </p>
                 </article>
                 <article className={infoCardClass}>
                     <h2 className="font-semibold text-mt-text">Kontakt</h2>

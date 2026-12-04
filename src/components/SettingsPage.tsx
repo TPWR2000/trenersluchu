@@ -1,12 +1,15 @@
 import type {NameDisplayMode} from '../types'
+import type {Instrument} from '../data/instrument'
 import {ACCENT_COLORS, type AccentColor, type Theme} from '../hooks/useTheme'
 
 interface SettingsPageProps {
     nameDisplayMode: NameDisplayMode
     theme: Theme
     accentColor: AccentColor
+    instrument: Instrument
     onThemeChange: (theme: Theme) => void
     onAccentColorChange: (accentColor: AccentColor) => void
+    onInstrumentChange: (instrument: Instrument) => void
     onNameDisplayModeChange: (mode: NameDisplayMode) => void
 }
 
@@ -21,12 +24,19 @@ const nameDisplayOptions: {value: NameDisplayMode; label: string}[] = [
     {value: 'both', label: 'Oznaczenia z nazwą słowną'},
 ]
 
+const instrumentOptions: {value: Instrument; label: string; description: string}[] = [
+    {value: 'piano', label: 'Fortepian', description: 'Salamander Grand Piano'},
+    {value: 'harpsichord', label: 'Klawesyn', description: 'VSCO 2 Community Edition'},
+]
+
 export function SettingsPage({
                                   nameDisplayMode,
                                   theme,
                                   accentColor,
+                                  instrument,
                                   onThemeChange,
                                   onAccentColorChange,
+                                  onInstrumentChange,
                                   onNameDisplayModeChange,
                               }: SettingsPageProps) {
     const accentSwatch = ACCENT_COLORS.find((color) => color.value === accentColor)?.swatch ?? '#2563eb'
@@ -85,6 +95,32 @@ export function SettingsPage({
                                     <span className="block text-sm font-semibold text-mt-text">{option.label}</span>
                                     <span className="mt-0.5 block text-xs text-mt-sub">{option.description}</span>
                                 </span>
+                            </button>
+                        )
+                    })}
+                </div>
+            </fieldset>
+
+            <fieldset className="flex flex-col gap-4 rounded-2xl border border-mt-border bg-mt-sub-alt p-5">
+                <legend className="px-1 text-sm font-medium text-mt-text">Instrument</legend>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {instrumentOptions.map((option) => {
+                        const selected = instrument === option.value
+                        return (
+                            <button
+                                key={option.value}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => onInstrumentChange(option.value)}
+                                className={[
+                                    'flex min-h-16 flex-col justify-center rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mt-accent',
+                                    selected
+                                        ? 'border-mt-accent bg-mt-accent/10 ring-1 ring-mt-accent/40'
+                                        : 'border-mt-border bg-mt-bg hover:border-mt-accent/60',
+                                ].join(' ')}
+                            >
+                                <span className="text-sm font-semibold text-mt-text">{option.label}</span>
+                                <span className="mt-0.5 text-xs text-mt-sub">{option.description}</span>
                             </button>
                         )
                     })}

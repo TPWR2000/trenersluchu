@@ -1,0 +1,5 @@
+Harpsichord samples from VSCO 2 Community Edition by Versilian Studios LLC.
+Source library: https://versilian-studios.com/vsco-community/
+MP3 transcodes: https://github.com/nhNet/smr-samples/tree/main/vsco2
+License: CC0 1.0 Universal (public domain dedication)
+License URL: https://creativecommons.org/publicdomain/zero/1.0/

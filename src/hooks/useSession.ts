@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ensureAudio,
   getSamplesStatus,
-  initSamples,
   midiToNote,
   playNotes,
   releaseAll,
@@ -363,10 +362,6 @@ export function useSession(triadNameMode: NameDisplayMode): UseSession {
   }, [question])
 
   useEffect(() => subscribeSamplesStatus(setSamplesStatus), [])
-
-  useEffect(() => {
-    initSamples()
-  }, [])
 
   const clearAdvance = useCallback(() => {
     if (advanceRef.current !== null) {

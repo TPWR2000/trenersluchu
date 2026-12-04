@@ -4,6 +4,7 @@ import {
   PLAY_MODE_LABELS,
 } from '../data/directions'
 import { getSequenceGapPreference, SEQUENCE_GAP_KEY } from '../data/preferences'
+import type {Instrument} from '../data/instrument'
 import {writeStoredValue} from '../data/safeStorage'
 import type { DirectionSource, PlayMode } from '../types'
 
@@ -17,8 +18,9 @@ export interface PlaybackRequest {
 }
 
 const PIANO_BASE_URL = `${import.meta.env.BASE_URL}audio/salamander/`
+const HARPISCHORD_BASE_URL = `${import.meta.env.BASE_URL}audio/harpsichord/`
 
-const PIANO_URLS = {
+const PIANO_URLS: Tone.SamplerOptions['urls'] = {
   A0: 'A0.mp3',
   C1: 'C1.mp3',
   'D#1': 'Ds1.mp3',
@@ -51,11 +53,42 @@ const PIANO_URLS = {
   C8: 'C8.mp3',
 }
 
+const HARPISCHORD_URLS: Tone.SamplerOptions['urls'] = {
+  A2: 'KSHarp_A2_mf.mp3',
+  A4: 'KSHarp_A4_mf.mp3',
+  A6: 'KSHarp_A6_mf.mp3',
+  B1: 'KSHarp_B1_mf.mp3',
+  B3: 'KSHarp_B3_mf.mp3',
+  B5: 'KSHarp_B5_mf.mp3',
+  B6: 'KSHarp_B6_mf.mp3',
+  C3: 'KSHarp_C3_mf.mp3',
+  C5: 'KSHarp_C5_mf.mp3',
+  D2: 'KSHarp_D2_mf.mp3',
+  D4: 'KSHarp_D4_mf.mp3',
+  D6: 'KSHarp_D6_mf.mp3',
+  D7: 'KSHarp_D7_f.mp3',
+  E1: 'KSHarp_E1_f.mp3',
+  E3: 'KSHarp_E3_mf.mp3',
+  E5: 'KSHarp_E5_mf.mp3',
+  F2: 'KSHarp_F2_mf.mp3',
+  F4: 'KSHarp_F4_mf.mp3',
+  F6: 'KSHarp_F6_mf.mp3',
+  F7: 'KSHarp_F7_f.mp3',
+  G1: 'KSHarp_G1_mp.mp3',
+  G3: 'KSHarp_G3_mf.mp3',
+  G5: 'KSHarp_G5_mf.mp3',
+}
+
 const HARMONIC_DURATION = '2n' //1n oznacza całąnute 2n półnute i itp
 const SEQUENCE_NOTE_DURATION = '4n'
 let sequenceGap = getSequenceGapPreference()
 
-let sampler: Tone.Sampler | null = null
+let activeInstrument: Instrument = 'piano'
+const samplers: Partial<Record<Instrument, Tone.Sampler>> = {}
+const instrumentStatuses: Record<Instrument, SamplesStatus> = {
+  piano: 'idle',
+  harpsichord: 'idle',
+}
 let samplesStatus: SamplesStatus = 'idle'
 const listeners = new Set<(status: SamplesStatus) => void>()
 
@@ -91,31 +124,40 @@ export function subscribeSamplesStatus(listener: (status: SamplesStatus) => void
   }
 }
 
-export function initSamples(): void {
-  if (sampler || samplesStatus === 'loading' || samplesStatus === 'ready') return
+export function initSamples(instrument: Instrument = activeInstrument): void {
+  activeInstrument = instrument
+  const instrumentStatus = instrumentStatuses[instrument]
+  if (instrumentStatus === 'ready' || instrumentStatus === 'loading') {
+    setStatus(instrumentStatus)
+    return
+  }
 
   setStatus('loading')
-  console.log('[AudioEngine] Rozpoczęto ładowanie sampli pianina...')
+  instrumentStatuses[instrument] = 'loading'
+  console.log(`[AudioEngine] Rozpoczęto ładowanie sampli: ${instrument}...`)
 
   try {
-    sampler = new Tone.Sampler({
-      urls: PIANO_URLS,
-      baseUrl: PIANO_BASE_URL,
+    samplers[instrument] = new Tone.Sampler({
+      urls: instrument === 'piano' ? PIANO_URLS : HARPISCHORD_URLS,
+      baseUrl: instrument === 'piano' ? PIANO_BASE_URL : HARPISCHORD_BASE_URL,
       volume: +6,
       onload: () => {
-        console.log('[AudioEngine] Pianino zostało pomyślnie załadowane.')
-        setStatus('ready')
+        console.log(`[AudioEngine] Sample ${instrument} zostały załadowane.`)
+        instrumentStatuses[instrument] = 'ready'
+        if (activeInstrument === instrument) setStatus('ready')
       },
       onerror: (error: Error) => {
-        console.error('[AudioEngine] Nie udało się załadować sampli pianina:', error)
-        sampler = null
-        setStatus('error')
+        console.error(`[AudioEngine] Nie udało się załadować sampli ${instrument}:`, error)
+        instrumentStatuses[instrument] = 'error'
+        delete samplers[instrument]
+        if (activeInstrument === instrument) setStatus('error')
       },
     }).toDestination()
   } catch (error) {
-    sampler = null
-    console.error('[AudioEngine] Nie udało się zainicjalizować samplera pianina:', error)
-    setStatus('error')
+    delete samplers[instrument]
+    instrumentStatuses[instrument] = 'error'
+    console.error(`[AudioEngine] Nie udało się zainicjalizować samplera ${instrument}:`, error)
+    if (activeInstrument === instrument) setStatus('error')
   }
 }
 
@@ -139,9 +181,10 @@ function describeMode(request: PlaybackRequest): string {
 }
 
 export function playNotes(request: PlaybackRequest): void {
+  const sampler = samplers[activeInstrument]
   if (!sampler || samplesStatus !== 'ready') {
     console.warn(
-      `[AudioEngine] Odtwarzanie pominięte — sample pianina nie są gotowe (status: ${samplesStatus}).`,
+      `[AudioEngine] Odtwarzanie pominięte — sample instrumentu ${activeInstrument} nie są gotowe (status: ${samplesStatus}).`,
     )
     return
   }
@@ -176,5 +219,5 @@ export function playNotes(request: PlaybackRequest): void {
 }
 
 export function releaseAll(): void {
-  sampler?.releaseAll()
+  samplers[activeInstrument]?.releaseAll()
 }

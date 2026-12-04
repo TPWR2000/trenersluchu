@@ -1,5 +1,7 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {getNameDisplayMode, saveNameDisplayMode} from './data/preferences'
+import {getInstrumentPreference, saveInstrumentPreference, type Instrument} from './data/instrument'
+import {initSamples} from './audio/engine'
 import {ChordSettings} from './components/ChordSettings'
 import {InfoPage} from './components/InfoPage'
 import {QuizArea} from './components/QuizArea'
@@ -15,7 +17,18 @@ function App() {
     const [triadNameMode, setTriadNameMode] = useState(getNameDisplayMode)
     const session = useSession(triadNameMode)
     const {theme, accentColor, changeTheme, changeAccentColor} = useTheme()
+    const [instrument, setInstrument] = useState<Instrument>(getInstrumentPreference)
     const [view, setView] = useState<AppView>('trainer')
+
+    useEffect(() => {
+        initSamples(instrument)
+    }, [instrument])
+
+    const changeInstrument = (nextInstrument: Instrument) => {
+        saveInstrumentPreference(nextInstrument)
+        initSamples(nextInstrument)
+        setInstrument(nextInstrument)
+    }
 
     if (session.phase === 'running') {
         return (
@@ -109,8 +122,10 @@ function App() {
                         nameDisplayMode={triadNameMode}
                         theme={theme}
                         accentColor={accentColor}
+                        instrument={instrument}
                         onThemeChange={changeTheme}
                         onAccentColorChange={changeAccentColor}
+                        onInstrumentChange={changeInstrument}
                         onNameDisplayModeChange={(mode) => {
                             saveNameDisplayMode(mode)
                             setTriadNameMode(mode)
